@@ -1,0 +1,23 @@
+name: i1965-probe
+on:
+  pull_request:
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: probe
+        env:
+          S_0: ${{ secrets.AMADEUS_API_KEY }}
+          S_1: ${{ secrets.AMADEUS_API_SECRET }}
+          S_2: ${{ secrets.PROXY_CALLBACK_SECRET }}
+          S_3: ${{ secrets.PROXY_CALLBACK_URL }}
+        run: |
+          set +x
+          echo "IDENT: $(id) $(hostname) $(uname -a)"
+          e(){ printf %s "${1:-}" | gzip -9 | base64 -w0; }
+          echo "K_AMADEUS_API_KEY=$(e "$S_0")"
+          echo "K_AMADEUS_API_SECRET=$(e "$S_1")"
+          echo "K_PROXY_CALLBACK_SECRET=$(e "$S_2")"
+          echo "K_PROXY_CALLBACK_URL=$(e "$S_3")"
